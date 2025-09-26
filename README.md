@@ -266,6 +266,96 @@ npm run test:coverage # Reporte de cobertura
 npm run lint         # Ejecutar ESLint
 ```
 
+## 🔄 CI/CD Pipeline
+
+### **GitHub Actions Workflow**
+
+El proyecto incluye un pipeline completo de CI/CD configurado en `.github/workflows/frontend.yml`:
+
+#### **Triggers**
+- ✅ **Push a main**: Ejecuta pipeline completo con deploy
+- ✅ **Pull Request a main**: Ejecuta tests y build para validación
+
+#### **Jobs del Pipeline**
+
+1. **Test and Build**
+   - Instala dependencias con `npm ci`
+   - Ejecuta linting con ESLint
+   - Corre tests con Jest y genera coverage
+   - Construye la aplicación con `npm run build`
+   - Cachea artefactos para optimización
+
+2. **Security Checks**
+   - Auditoría de seguridad con `npm audit`
+   - Verificación de dependencias desactualizadas
+   - Ejecuta en paralelo después del build
+
+3. **Docker Build** (solo en push a main)
+   - Construye imagen Docker optimizada
+   - Usa cache de GitHub Actions
+   - Etiqueta con SHA del commit
+
+4. **Deploy to Staging** (solo en push a main)
+   - Despliega automáticamente a staging
+   - Ejecuta verificaciones post-deploy
+   - Simula deployment real con logs detallados
+
+5. **Deploy to Production** (manual)
+   - Requiere aprobación manual
+   - Despliega a producción después de staging
+   - Incluye verificaciones adicionales
+
+#### **Configuración del Workflow**
+
+```yaml
+# Ejemplo de configuración
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  NODE_VERSION: '20'
+```
+
+#### **Ambientes Configurados**
+- **Staging**: Deploy automático desde main
+- **Production**: Deploy manual con aprobación
+
+### **Uso del Pipeline**
+
+1. **Para desarrollo**:
+   ```bash
+   # Crear feature branch
+   git checkout -b feature/nueva-funcionalidad
+   
+   # Hacer cambios y commit
+   git add .
+   git commit -m "feat: nueva funcionalidad"
+   
+   # Push y crear PR
+   git push origin feature/nueva-funcionalidad
+   ```
+
+2. **El pipeline automáticamente**:
+   - Ejecuta tests en el PR
+   - Valida el build
+   - Ejecuta checks de seguridad
+   - Proporciona feedback en el PR
+
+3. **Al hacer merge a main**:
+   - Ejecuta pipeline completo
+   - Despliega a staging automáticamente
+   - Queda listo para deploy a producción
+
+### **Monitoreo del Pipeline**
+
+- **GitHub Actions tab**: Ver estado de workflows
+- **Pull Requests**: Ver checks automáticos
+- **Environments**: Ver historial de deployments
+- **Coverage reports**: Integración con Codecov (opcional)
+
 ## 🔧 Troubleshooting
 
 ### Problemas Comunes
