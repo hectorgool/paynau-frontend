@@ -31,6 +31,7 @@ import productService from '@/services/productService';
 import { useNotification } from '@/contexts/NotificationContext';
 import ProductDialog from '@/components/ProductDialog';
 import DeleteConfirmDialog from '@/components/DeleteConfirmDialog';
+import JWTDebugPanel from '@/components/JWTDebugPanel';
 
 const ProductsPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -150,6 +151,9 @@ const ProductsPage: React.FC = () => {
       <Typography variant="h4" component="h1" gutterBottom>
         Products
       </Typography>
+
+      {/* JWT Debug Panel */}
+      <JWTDebugPanel />
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
