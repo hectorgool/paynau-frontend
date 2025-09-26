@@ -5,6 +5,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import { CssBaseline, Box } from '@mui/material';
 import { theme } from '@/utils/theme';
 import Header from '@/components/Header';
+import { NotificationProvider } from '@/contexts/NotificationContext';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,25 +34,27 @@ export default function RootLayout({
       >
         <ThemeProvider theme={theme}>
           <CssBaseline />
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              minHeight: '100vh',
-            }}
-          >
-            <Header />
+          <NotificationProvider>
             <Box
-              component="main"
               sx={{
-                flexGrow: 1,
-                padding: { xs: 2, sm: 3, md: 4 },
-                backgroundColor: 'background.default',
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: '100vh',
               }}
             >
-              {children}
+              <Header />
+              <Box
+                component="main"
+                sx={{
+                  flexGrow: 1,
+                  padding: { xs: 2, sm: 3, md: 4 },
+                  backgroundColor: 'background.default',
+                }}
+              >
+                {children}
+              </Box>
             </Box>
-          </Box>
+          </NotificationProvider>
         </ThemeProvider>
       </body>
     </html>

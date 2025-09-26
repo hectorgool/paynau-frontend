@@ -18,6 +18,8 @@ import {
   AccountCircle,
   Logout,
   Dashboard,
+  Inventory,
+  ShoppingCart,
 } from '@mui/icons-material';
 import { useState } from 'react';
 import apiClient from '@/services/apiClient';
@@ -52,6 +54,8 @@ const Header: React.FC = () => {
 
   const menuItems = [
     { label: 'Dashboard', href: '/dashboard', icon: <Dashboard /> },
+    { label: 'Products', href: '/products', icon: <Inventory /> },
+    { label: 'Orders', href: '/orders', icon: <ShoppingCart /> },
     // Add more menu items as needed
   ];
 
