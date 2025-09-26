@@ -1,167 +1,343 @@
 # PayNau Frontend
 
-A modern payment platform frontend built with Next.js 15, TypeScript, and Material UI, designed to consume a Golang backend API.
+Una aplicación frontend moderna construida con Next.js 15, TypeScript, y Material UI para gestionar productos y órdenes, conectándose a un backend REST API en Go.
 
-## 🚀 Features
+## 🚀 Características Principales
 
-- **Next.js 15** with App Router and TypeScript
-- **Material UI (MUI)** for consistent UI components
-- **Responsive Design** with mobile-first approach
-- **API Client** with Axios and interceptors
-- **JWT Authentication** handling
-- **Global Layout** with navigation header
-- **Custom Theme** configuration
+- **Next.js 15** con App Router y TypeScript
+- **Material UI (MUI)** para componentes UI consistentes
+- **Gestión de Productos** - CRUD completo con validación
+- **Gestión de Órdenes** - Creación y seguimiento de órdenes
+- **JWT Middleware** - Tokens automáticos para todas las requests
+- **Diseño Responsivo** con enfoque mobile-first
+- **Testing** con Jest y React Testing Library
+- **Docker** ready para producción
 
-## 📁 Project Structure
+## 📁 Estructura del Proyecto
 
 ```
 src/
 ├── app/
-│   ├── layout.tsx          # Global layout with MUI theme provider
-│   ├── page.tsx            # Home page with feature showcase
-│   └── globals.css         # Global styles
+│   ├── layout.tsx              # Layout global con MUI theme
+│   ├── page.tsx                # Página principal
+│   ├── products/
+│   │   └── page.tsx            # Gestión de productos
+│   └── orders/
+│       └── page.tsx            # Gestión de órdenes
 ├── components/
-│   └── Header.tsx          # Responsive navigation header
+│   ├── Header.tsx              # Navegación principal
+│   ├── ProductDialog.tsx       # Modal para crear/editar productos
+│   ├── DeleteConfirmDialog.tsx # Confirmación de eliminación
+│   └── JWTDebugPanel.tsx       # Panel de debug para JWT
+├── contexts/
+│   └── NotificationContext.tsx # Sistema de notificaciones
 ├── services/
-│   └── apiClient.ts        # Axios client with interceptors
+│   ├── apiClient.ts            # Cliente Axios con interceptores
+│   ├── productService.ts       # Servicios para productos
+│   └── orderService.ts         # Servicios para órdenes
 ├── types/
-│   └── api.ts              # TypeScript interfaces for API
+│   └── api.ts                  # Interfaces TypeScript
 └── utils/
-    └── theme.ts            # Material UI theme configuration
+    ├── theme.ts                # Configuración del tema MUI
+    └── jwtManager.ts           # Gestión automática de JWT
 ```
 
-## 🛠️ Setup & Installation
+## 🛠️ Instalación y Configuración
 
-1. **Clone and navigate to the project:**
-   ```bash
-   cd ~/dev/paynau/paynau-frontend
-   ```
+### Prerrequisitos
 
-2. **Install dependencies:**
+- Node.js 20 o superior
+- npm o yarn
+- Backend API ejecutándose en `http://localhost:8080`
+
+### Instalación Local
+
+1. **Clonar e instalar dependencias:**
    ```bash
+   cd paynau-frontend
    npm install
    ```
 
-3. **Start the development server:**
+2. **Ejecutar en modo desarrollo:**
    ```bash
    npm run dev
    ```
 
-4. **Open your browser:**
-   Navigate to [http://localhost:3000](http://localhost:3000)
+3. **Abrir en el navegador:**
+   ```
+   http://localhost:3000
+   ```
 
-## 🔧 Configuration
+### Variables de Entorno
 
-### API Client
+Crear un archivo `.env.local` (opcional):
 
-The API client is configured to connect to your Golang backend at `http://localhost:8080`. You can modify this in `src/services/apiClient.ts`:
-
-```typescript
-private baseURL = 'http://localhost:8080';
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
 
-### JWT Authentication
+## 🐳 Ejecución con Docker
 
-The API client automatically:
-- Attaches JWT tokens to requests via Authorization header
-- Handles token storage in localStorage
-- Redirects to login on 401 errors
-- Provides methods for token management
+### Construir la imagen Docker
 
-### Material UI Theme
+```bash
+# Construir la imagen
+docker build -t paynau-frontend .
 
-Customize the theme in `src/utils/theme.ts` to match your brand colors and typography preferences.
-
-## 📡 API Integration
-
-### Using the API Client
-
-```typescript
-import apiClient from '@/services/apiClient';
-
-// GET request
-const data = await apiClient.get('/users');
-
-// POST request
-const result = await apiClient.post('/users', { name: 'John', email: 'john@example.com' });
-
-// Authentication
-apiClient.setToken({ accessToken: 'your-jwt-token' });
-const isAuth = apiClient.isAuthenticated();
+# Ejecutar el contenedor
+docker run -p 3000:3000 paynau-frontend
 ```
 
-### Error Handling
+### Docker Compose (Recomendado)
 
-The API client includes global error handling:
-- Network errors are caught and formatted
-- 401 errors trigger automatic logout
-- All errors are logged to console for debugging
+Crear un archivo `docker-compose.yml`:
 
-## 🎨 UI Components
+```yaml
+version: '3.8'
+services:
+  frontend:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:8080
+    depends_on:
+      - backend
+  
+  backend:
+    # Configuración de tu backend Go
+    image: your-backend-image
+    ports:
+      - "8080:8080"
+```
 
-The project uses Material UI components with a custom theme:
-- Responsive breakpoints (xs, sm, md, lg, xl)
-- Custom color palette
-- Typography scale
-- Component style overrides
+Ejecutar con:
+```bash
+docker-compose up -d
+```
 
-## 🔐 Authentication Flow
+## 🔧 Configuración del Backend
 
-1. User logs in via your authentication endpoint
-2. JWT token is stored in localStorage
-3. All subsequent API requests include the token
-4. On token expiration (401), user is redirected to login
+### Endpoints Requeridos
 
-## 🧪 Testing API Connection
+El frontend espera que el backend tenga los siguientes endpoints:
 
-The home page includes a "Test API Connection" button that attempts to connect to your Golang backend at `/health` endpoint. Make sure your backend is running on `http://localhost:8080`.
+#### Productos
+- `GET /api/v1/products` - Listar productos
+- `POST /api/v1/products` - Crear producto
+- `GET /api/v1/products/:id` - Obtener producto
+- `PUT /api/v1/products/:id` - Actualizar producto
+- `DELETE /api/v1/products/:id` - Eliminar producto
+- `GET /api/v1/products/search` - Buscar productos
 
-## 📱 Responsive Design
+#### Órdenes
+- `GET /api/v1/orders` - Listar órdenes
+- `POST /api/v1/orders` - Crear orden
+- `GET /api/v1/orders/:id` - Obtener orden
+- `DELETE /api/v1/orders/:id` - Eliminar orden
+- `GET /api/v1/orders/product/:id` - Órdenes por producto
+- `GET /api/v1/orders/date-range` - Órdenes por rango de fechas
 
-The application is fully responsive with:
-- Mobile-first design approach
-- Collapsible navigation menu on mobile
-- Flexible grid layouts
-- Touch-friendly interactions
+### Configuración CORS
 
-## 🚀 Deployment
+El backend debe permitir requests desde `http://localhost:3000` (desarrollo) y tu dominio de producción:
 
-### Build for Production
+```go
+// Ejemplo para Gin
+router.Use(cors.New(cors.Config{
+    AllowOrigins:     []string{"http://localhost:3000", "https://tu-dominio.com"},
+    AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+    AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
+    AllowCredentials: true,
+}))
+```
+
+## 🔐 Sistema JWT Automático
+
+El frontend incluye un middleware JWT que:
+
+- **Genera automáticamente** tokens temporales para requests sin autenticación
+- **Expira tokens** cada 5 minutos con renovación automática
+- **Inyecta automáticamente** el header `Authorization: Bearer <token>`
+- **Maneja la expiración** y renovación transparente
+
+### Configuración JWT
+
+El JWT manager se puede configurar en `src/utils/jwtManager.ts`:
+
+```typescript
+private readonly SECRET_KEY = 'paynau-frontend-secret-key'; // Cambiar en producción
+private readonly TOKEN_EXPIRY_MINUTES = 5; // Duración del token
+```
+
+## 🧪 Testing
+
+### Ejecutar Tests
+
+```bash
+# Ejecutar todos los tests
+npm test
+
+# Ejecutar tests en modo watch
+npm run test:watch
+
+# Generar reporte de cobertura
+npm run test:coverage
+```
+
+### Tests Incluidos
+
+- **Header Component** - Navegación y enlaces
+- **JWT Manager** - Generación y gestión de tokens
+- **API Client** - Interceptores y manejo de errores
+
+### Agregar Nuevos Tests
+
+Crear archivos `*.test.tsx` o `*.test.ts` en:
+- `src/components/__tests__/`
+- `src/utils/__tests__/`
+- `src/services/__tests__/`
+
+## 📱 Funcionalidades
+
+### Gestión de Productos
+
+- ✅ **Lista de productos** con búsqueda y filtros
+- ✅ **Crear productos** con validación completa
+- ✅ **Editar productos** con formulario pre-poblado
+- ✅ **Eliminar productos** con confirmación
+- ✅ **Feedback visual** con spinners y estados de carga
+
+### Gestión de Órdenes
+
+- ✅ **Crear órdenes** seleccionando productos disponibles
+- ✅ **Validación de stock** antes de crear órdenes
+- ✅ **Lista de órdenes** con información detallada
+- ✅ **Filtros por producto** y rango de fechas
+- ✅ **Actualización automática** del stock frontend
+
+### Sistema de Notificaciones
+
+- ✅ **Notificaciones de éxito** para operaciones completadas
+- ✅ **Notificaciones de error** con mensajes claros
+- ✅ **Auto-dismiss** después de 6 segundos
+- ✅ **Posicionamiento** en esquina superior derecha
+
+## 🎨 Personalización
+
+### Tema Material UI
+
+Modificar `src/utils/theme.ts` para personalizar:
+
+```typescript
+export const theme = createTheme({
+  palette: {
+    primary: {
+      main: '#1976d2', // Tu color primario
+    },
+    secondary: {
+      main: '#dc004e', // Tu color secundario
+    },
+  },
+  typography: {
+    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+  },
+});
+```
+
+### Componentes Personalizados
+
+Todos los componentes están en `src/components/` y pueden ser modificados según tus necesidades.
+
+## 🚀 Scripts Disponibles
+
+```bash
+# Desarrollo
+npm run dev          # Servidor de desarrollo con Turbopack
+npm run build        # Build para producción
+npm run start        # Servidor de producción
+
+# Testing
+npm test             # Ejecutar tests
+npm run test:watch   # Tests en modo watch
+npm run test:coverage # Reporte de cobertura
+
+# Linting
+npm run lint         # Ejecutar ESLint
+```
+
+## 🔧 Troubleshooting
+
+### Problemas Comunes
+
+1. **Error de conexión API:**
+   - Verificar que el backend esté ejecutándose en `http://localhost:8080`
+   - Revisar configuración CORS en el backend
+
+2. **Problemas con JWT:**
+   - Revisar la consola del navegador para logs del JWT manager
+   - Usar el JWT Debug Panel en la página de productos
+
+3. **Errores de build:**
+   - Limpiar cache: `rm -rf .next node_modules && npm install`
+   - Verificar versiones de Node.js (requiere 20+)
+
+### Logs y Debug
+
+- **JWT Debug Panel:** Disponible en `/products` para monitorear tokens
+- **Console Logs:** El JWT manager registra todas las operaciones
+- **Network Tab:** Verificar headers Authorization en requests
+
+## 📦 Producción
+
+### Build Optimizado
 
 ```bash
 npm run build
 npm start
 ```
 
-### Environment Variables
+### Docker en Producción
 
-Create a `.env.local` file for environment-specific configuration:
+```bash
+# Build multi-stage optimizado
+docker build -t paynau-frontend:latest .
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8080
+# Ejecutar en producción
+docker run -d \
+  --name paynau-frontend \
+  -p 3000:3000 \
+  -e NEXT_PUBLIC_API_URL=https://api.tu-dominio.com \
+  paynau-frontend:latest
 ```
 
-## 🛡️ Security Features
+### Variables de Entorno de Producción
 
-- JWT token automatic attachment
-- Secure token storage
-- Automatic logout on authentication errors
-- HTTPS-ready configuration
+```env
+NODE_ENV=production
+NEXT_PUBLIC_API_URL=https://api.tu-dominio.com
+NEXT_TELEMETRY_DISABLED=1
+```
 
-## 📚 Available Scripts
+## 🤝 Contribución
 
-- `npm run dev` - Start development server with Turbopack
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
+1. Seguir las mejores prácticas de TypeScript
+2. Usar componentes Material UI cuando sea posible
+3. Mantener principios de diseño responsivo
+4. Agregar tests para nuevas funcionalidades
+5. Documentar cambios importantes
 
-## 🤝 Contributing
+## 📄 Licencia
 
-1. Follow TypeScript best practices
-2. Use Material UI components when possible
-3. Maintain responsive design principles
-4. Add proper error handling for API calls
+Este proyecto es parte de la plataforma PayNau.
 
-## 📄 License
+---
 
-This project is part of the PayNau payment platform.
+## 🆘 Soporte
+
+Para problemas o preguntas:
+
+1. Revisar la sección de Troubleshooting
+2. Verificar logs en la consola del navegador
+3. Comprobar que el backend esté funcionando correctamente
+4. Usar el JWT Debug Panel para problemas de autenticación
